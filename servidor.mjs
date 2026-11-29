@@ -32,13 +32,13 @@ export async function idaVueltaReales(o, d) {
   for (let i = 0; i < 12; i++) {
     const dt = new Date(hoy + 'T12:00:00Z'); dt.setUTCMonth(dt.getUTCMonth() + i, 1);
     const url = `https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=${o}&destination=${d}&departure_at=${dt.toISOString().slice(0, 7)}&one_way=false&unique=false&sorting=price&limit=1000&currency=usd&token=${TOKEN}`;
-    try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) continue;
-      for (const x of (await r.json()).data || []) {
+    {
+      const j = await pedirJSON(url); if (!j) continue;
+      for (const x of j.data || []) {
         if (!x.return_at) continue; const n = normalizar(x), ida = String(x.departure_at).slice(0, 10), vuelta = String(x.return_at).slice(0, 10);
         lista.push({ ida, vuelta, noches: Math.round((new Date(vuelta) - new Date(ida)) / 864e5), ...n });
       }
-    } catch { /* mes sin datos */ }
+    }
   }
   cacheRT.set(k, { t: Date.now(), lista });
   return lista;
@@ -68,6 +68,23 @@ export function evolucionFecha(o, d, fecha) {
   return out;
 }
 
+// Pide una URL a Travelpayouts con reintentos (429 / 5xx / red) y cuenta los fallos para poder avisar si faltan datos.
+export const estadisticasPeticiones = { ok: 0, reintentos: 0, fallos: 0, codigos: {} };
+async function pedirJSON(url) {
+  for (let intento = 0; intento < 4; intento++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (r.ok) { estadisticasPeticiones.ok++; return await r.json(); }
+      estadisticasPeticiones.codigos[r.status] = (estadisticasPeticiones.codigos[r.status] || 0) + 1;
+      if (r.status !== 429 && r.status < 500) break;          // error definitivo (p. ej. 400/403): no reintentar
+    } catch { estadisticasPeticiones.codigos.red = (estadisticasPeticiones.codigos.red || 0) + 1; }
+    estadisticasPeticiones.reintentos++;
+    await new Promise(r => setTimeout(r, 1500 * 2 ** intento)); // 1,5 s, 3 s, 6 s, 12 s
+  }
+  estadisticasPeticiones.fallos++;
+  return null;
+}
+
 // ---------- proveedor de precios reales (Travelpayouts / Aviasales, caché de búsquedas) ----------
 const cacheReales = new Map(); // "O-D" -> {t, mapa}
 export async function preciosReales(o, d, { registrar = true } = {}) {
@@ -79,16 +96,15 @@ export async function preciosReales(o, d, { registrar = true } = {}) {
     const dt = new Date(hoy + 'T12:00:00Z'); dt.setUTCMonth(dt.getUTCMonth() + i, 1);
     const mes = dt.toISOString().slice(0, 7);
     const url = `https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=${o}&destination=${d}&departure_at=${mes}&one_way=true&unique=false&sorting=price&limit=1000&currency=usd&token=${TOKEN}`;
-    try {
-      const r = await fetch(url); if (!r.ok) continue;
-      const j = await r.json();
+    {
+      const j = await pedirJSON(url); if (!j) continue;
       for (const x of j.data || []) {
         const f = String(x.departure_at).slice(0, 10), n = normalizar(x);
         if (!mapa[f] || x.price < mapa[f]) { mapa[f] = x.price; det[f] = n; }
         if (x.transfers === 0 && (!dir[f] || x.price < dir[f])) dir[f] = x.price;                 // más barata DIRECTA del día
         if (x.airline) { aer[f] ||= {}; if (!aer[f][x.airline] || x.price < aer[f][x.airline]) aer[f][x.airline] = x.price; } // más barata por compañía
       }
-    } catch { /* mes sin datos */ }
+    }
   }
   cacheReales.set(k, { t: Date.now(), mapa, det, dir, aer });
   if (registrar) registrarFoto(o, d, mapa);

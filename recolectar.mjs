@@ -9,7 +9,7 @@ import os from 'node:os';
 
 if (!process.env.TRAVELPAYOUTS_TOKEN) { console.error('Falta TRAVELPAYOUTS_TOKEN'); process.exit(1); }
 process.env.DATA_DIR ||= fs.mkdtempSync(path.join(os.tmpdir(), 'vb-')); // el servidor no se usa aquí; evita escribir en data/
-const { preciosReales, idaVueltaReales, rutaCompleta } = await import('./servidor.mjs');
+const { preciosReales, idaVueltaReales, rutaCompleta, estadisticasPeticiones } = await import('./servidor.mjs');
 const { AEROPUERTOS } = await import('./public/aeropuertos.js');
 const { hoyISO, sumaDias, difDias } = await import('./public/motor.js');
 
@@ -56,10 +56,12 @@ for (const [k, t] of trabajos) {
     meta.rutas[k] = { dias: dias.length, desde: dias[0].d, hasta: hoy };
     ok++;
   } catch (e) { console.error('fallo', k, e.message); }
-  await pausa(350);
+  await pausa(700);
 }
 // conserva en meta las rutas ya conocidas que no se tocaron en esta pasada (modo SOLO)
 try { const previo = JSON.parse(fs.readFileSync(path.join(SALIDA, 'meta.json'), 'utf8')); meta.rutas = { ...previo.rutas, ...meta.rutas }; } catch { /* primera vez */ }
+meta.peticiones = { ...estadisticasPeticiones, rutasPedidas: n, rutasConDatos: ok, rutasVacias: vacias };
 fs.writeFileSync(path.join(SALIDA, 'meta.json'), JSON.stringify(meta));
 console.log(`Listo: ${ok} rutas con datos, ${vacias} sin búsquedas recientes, de ${n}.`);
+console.log('Peticiones a Travelpayouts:', JSON.stringify(estadisticasPeticiones), '(códigos = respuestas con error; reintentos automáticos)');
 if (!ok) process.exit(2);
