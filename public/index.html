@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vuelos Baratos · Lima, interior y Sudamérica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fricolage+Grotesque:opsz,wght@9..144,300..700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="pill">
+  <a class="logo" href="./"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2.5 11.5 21 3.5l-4.2 16-5.3-4.6-3 3.6-.6-5.4z" fill="none" stroke="#281950" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.9 14.9 21 3.5" stroke="#7c3aed" stroke-width="1.6" fill="none"/></svg><span>Vuelos Baratos</span></a>
+  <nav id="tabs">
+    <button data-v="explorar" class="on">Explorar</button>
+    <button data-v="ruta">Ruta</button>
+    <button data-v="alertas" class="solo-servidor">Alertas <span id="nAv" class="badge" hidden></span></button>
+    <button data-v="ajustes">Ajustes</button>
+  </nav>
+  <details id="tc-pop" class="tc"><summary><span id="tc-resumen">US$ 1 ≈ S/ 3.45</span> <small id="tc-fuente"></small></summary>
+    <div class="tc-caja">
+      <p class="nota">Tasa aproximada (referencia, no es la del banco ni la de tu tarjeta; puede variar 2–4 %).</p>
+      <label><input type="checkbox" id="tc-auto"> Usar tasa en vivo</label>
+      <label>Manual (S/ por US$) <input type="number" id="tc-manual" step="0.01" min="1" style="width:90px"></label>
+      <div class="barra"><button id="tc-guardar" class="primario">Guardar</button> <button id="tc-moneda">Ver en S/</button></div>
+    </div></details>
+</header>
+<section class="hero">
+  <div class="hero-txt">
+    <h1>Encuentra el vuelo barato, <em>con la historia detrás</em></h1>
+    <p>Desde Lima, el interior del Perú y Sudamérica. Comparamos cada precio con lo que suele costar esa ruta y te llevamos a comprarlo.</p>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 200" aria-hidden="true">
+    <g fill="#fff" stroke="#281950" stroke-width="1.4" stroke-linejoin="round" opacity=".9">
+      <path d="M40 150c-18 0-26-22-8-30 2-16 26-22 38-10 10-12 34-6 36 12 18 0 22 24 4 28z"/>
+      <path d="M270 70c-14 0-20-17-6-23 2-12 20-17 29-8 8-9 26-5 28 9 14 0 17 18 3 22z"/>
+    </g>
+    <circle cx="352" cy="44" r="22" fill="#fde68a" stroke="#281950" stroke-width="1.4"/><circle cx="361" cy="38" r="20" fill="#e7e6f4"/>
+    <g fill="#f9a8d4" stroke="#281950" stroke-width="1.2"><path d="M110 40l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M215 120l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M390 130l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>
+    <path d="M60 175C140 120 200 150 262 100S350 70 392 78" fill="none" stroke="#a39ac1" stroke-width="1.4" stroke-dasharray="3 6"/>
+    <g transform="translate(236 92) rotate(-18)"><path d="M0 14 54 0 38 40 26 28 14 40 12 22z" fill="#a5b4fc" stroke="#281950" stroke-width="1.6" stroke-linejoin="round"/><path d="M26 28 54 0" stroke="#281950" stroke-width="1.6" fill="none"/></g>
+  </svg>
+</section>
+<div id="banner"></div>
+<main>
+  <section id="v-explorar">
+    <div class="barra">
+      <label>Salgo de <select id="ex-origen"></select></label>
+      <label>Desde <input type="date" id="ex-desde"></label>
+      <label>Hasta <input type="date" id="ex-hasta"></label>
+      <label>Ver <select id="ex-zona"><option value="interior,sudamerica">Todo</option><option value="interior">Interior del Perú</option><option value="sudamerica">Sudamérica</option></select></label>
+      <label>Presupuesto máx. <span class="campo"><input type="number" id="ex-pres" min="0" step="10" placeholder="sin tope" style="width:100px"><span class="mon"></span></span></label>
+      <label>Orden <select id="ex-orden"><option value="oferta">Mejor oferta vs. su histórico</option><option value="precio">Precio más bajo</option></select></label>
+    </div>
+    <p class="nota">«Mejor oferta» compara cada precio con lo que suele costar <b>esa misma ruta</b> en fechas parecidas, no entre destinos. Un vuelo a Cusco a S/ 150 puede ser chollo y uno a Buenos Aires a S/ 600 también.</p>
+    <details id="ex-fer" class="fer"><summary>📅 Feriados y fines de semana largos: destinos más baratos para salir</summary><div id="ex-fer-lista"></div></details>
+    <p id="ex-estado" class="nota"></p>
+    <div id="ex-lista" class="tarjetas"></div>
+  </section>
+
+  <section id="v-ruta" hidden>
+    <div class="barra">
+      <label>Origen <select id="ru-origen"></select></label>
+      <label>Destino <select id="ru-destino"></select></label>
+      <label>Viaje <select id="ru-noches"><option value="0">Solo ida</option><option value="3">Ida y vuelta · 3 noches</option><option value="5">Ida y vuelta · 5 noches</option><option value="7" selected>Ida y vuelta · 7 noches</option><option value="10">Ida y vuelta · 10 noches</option><option value="14">Ida y vuelta · 14 noches</option></select></label>
+      <label>Pasajeros <select id="ru-pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="chk"><span>Filtro</span><span><input type="checkbox" id="ru-dir"> Solo directos</span></label>
+      <button id="ru-alerta" class="primario solo-servidor">🔔 Avisarme de esta ruta</button>
+      <a id="ru-gf" target="_blank" rel="noopener" class="btn">Ver en Google Flights ↗</a>
+    </div>
+    <div id="ru-resumen"></div>
+        <h2>Calendario de precios (solo ida, próximos 11 meses) <small class="nota">· haz clic en una fecha para ver el vuelo y comprar</small></h2>
+    <div class="leyenda"><i class="c-chollo"></i>Chollo <i class="c-barato"></i>Barato <i class="c-normal"></i>Normal <i class="c-caro"></i>Caro</div>
+    <div id="ru-cal"></div>
+    <h2>Estacionalidad: precio habitual por mes</h2>
+    <div id="ru-meses"></div>
+    <h2>Mejor día de la semana para volar</h2>
+    <div id="ru-dow"></div>
+  </section>
+
+  <section id="v-alertas" hidden>
+    <h2>Nueva alerta</h2>
+    <form id="al-form" class="barra">
+      <label>Origen <select id="al-origen"></select></label>
+      <label>Destino <select id="al-destino"></select></label>
+      <label>Entre <input type="date" id="al-desde"></label>
+      <label>y <input type="date" id="al-hasta"></label>
+      <label>Viaje <select id="al-noches"><option value="0">Solo ida (avisa por la fecha de ida)</option></select></label>
+      <label>Avisar si es <select id="al-nivel"><option value="0.10">Chollo (mejor 10 %)</option><option value="0.25" selected>Barato (mejor 25 %)</option><option value="0.4">Algo bajo lo normal</option></select></label>
+      <label>y cuesta menos de <span class="campo"><input type="number" id="al-max" min="0" step="10" placeholder="opcional" style="width:90px"><span class="mon"></span></span></label>
+      <button class="primario">Crear alerta</button>
+    </form>
+    <h2>Mis alertas</h2>
+    <div id="al-lista"></div>
+    <h2>Avisos recientes <button id="al-revisar" class="btn">Revisar ahora</button></h2>
+    <div id="al-avisos"></div>
+  </section>
+
+  <section id="v-ajustes" hidden>
+    <div class="solo-servidor"><h2>Avisos al celular (gratis, con ntfy)</h2>
+    <p class="nota">1) Instala la app <b>ntfy</b> (Android/iPhone). 2) Elige un nombre de tema difícil de adivinar, p. ej. <code>vuelos-carlos-7391</code>. 3) Suscríbete a ese tema en la app. 4) Escríbelo aquí. Cualquiera que conozca el tema puede leer los avisos, así que no pongas datos personales.</p>
+    <div class="barra">
+      <label>Tema ntfy <input id="aj-ntfy" placeholder="vuelos-tunombre-1234" size="26"></label>
+      <button id="aj-probar" class="btn">Enviar aviso de prueba</button>
+      <button id="aj-notif" class="btn">Activar avisos del navegador</button>
+    </div>
+    </div>
+    <h2>Moneda y revisión</h2>
+    <div class="barra">
+      <label>Mostrar en <select id="aj-moneda"><option value="USD">Dólares (US$)</option><option value="PEN">Soles (S/)</option></select></label>
+      <label>Tipo de cambio S/ por US$ <input type="number" id="aj-tc" step="0.01" min="1" style="width:80px"></label>
+      <label class="solo-servidor">Revisar cada <select id="aj-int"><option value="4">4 h</option><option value="8">8 h</option><option value="12">12 h</option><option value="24">24 h</option></select></label>
+      <button id="aj-guardar" class="primario">Guardar</button>
+    </div>
+    <h2>Histórico real guardado</h2>
+    <div id="aj-hist" class="nota"></div>
+    <h2>De dónde salen los precios</h2>
+    <div id="aj-fuente" class="nota"></div>
+  </section>
+</main>
+<footer><div><b>Vuelos Baratos</b><p>Precios orientativos de búsquedas recientes (caché de Aviasales). Confirma siempre el total, con equipaje y tasas, en el sitio donde compres. No vendemos pasajes.</p></div><div class="mut">Datos y avisos corren en tu computadora.</div></footer>
+<dialog id="detalle"><div class="dt-top"><span>Detalle y compra</span><button id="dt-x" aria-label="Cerrar">✕ Cerrar</button></div><div id="dt-cuerpo"></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

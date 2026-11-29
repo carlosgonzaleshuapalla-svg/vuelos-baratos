@@ -1,0 +1,4 @@
+{
+  "origenes": ["LIM"],
+  "nota": "Para tener otros orígenes (p. ej. Arequipa o Cusco como salida), agrégalos: \"origenes\": [\"LIM\", \"AQP\"]. Cada origen añade ~30 rutas y alarga la actualización."
+}

@@ -1,0 +1,7 @@
+data
+pruebas
+*.md
+*.sh
+*.command
+.git
+node_modules
